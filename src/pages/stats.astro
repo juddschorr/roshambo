@@ -1,8 +1,29 @@
 ---
 import Base from '../layouts/Base.astro';
+import { catalog } from '../lib/catalog.ts';
+import { jsonForScript } from '../lib/graph-layout.ts';
 ---
 
 <Base title="Stats">
-  <h1 class="text-3xl font-bold tracking-tight">Stats</h1>
-  <p class="mt-4 text-slate-600 dark:text-slate-300">No rounds played yet.</p>
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h1 class="text-3xl font-bold tracking-tight">Your stats</h1>
+      <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
+        Based on your last 100 rounds per game, stored in this browser only.
+      </p>
+    </div>
+    <div data-reset-all class="flex items-center gap-2"></div>
+  </div>
+
+  <noscript>
+    <p class="mt-6 rounded-lg bg-amber-50 p-4 text-amber-900">Stats need JavaScript enabled.</p>
+  </noscript>
+
+  <div data-stats class="mt-8 space-y-10" aria-live="polite"></div>
+
+  <script type="application/json" id="games-data" set:html={jsonForScript(catalog.games)} />
 </Base>
+
+<script>
+  import '../scripts/stats-page.ts';
+</script>

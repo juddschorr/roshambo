@@ -1,0 +1,41 @@
+---
+/** Legend + full rule list, always shown (REQ-GRAPH-005). */
+import type { Game } from '../lib/validate.ts';
+
+interface Props {
+  game: Game;
+}
+const { game } = Astro.props;
+const name = (i: number) => game.objects[i]!.name;
+const rules = [...game.rules].sort((a, b) => a.winner - b.winner || a.loser - b.loser);
+---
+
+<section aria-labelledby="rules-heading" class="space-y-3">
+  <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+    <h2 id="rules-heading" class="font-semibold">Rules</h2>
+    <span class="inline-flex items-center gap-2">
+      <svg width="28" height="8" aria-hidden="true"><line x1="0" y1="4" x2="28" y2="4" stroke="var(--color-beats)" stroke-width="3"></line></svg>
+      Beats
+    </span>
+    <span class="inline-flex items-center gap-2">
+      <svg width="28" height="8" aria-hidden="true"><line x1="0" y1="4" x2="28" y2="4" stroke="var(--color-beaten)" stroke-width="3" stroke-dasharray="7 4"></line></svg>
+      Beaten by
+    </span>
+    <span class="text-slate-500 dark:text-slate-400">Hover, focus or tap an object to highlight.</span>
+  </div>
+  <ul class="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2" data-rule-list>
+    {
+      rules.map((r) => (
+        <li class="kn-rule transition-opacity" data-w={r.winner} data-l={r.loser}>
+          <button type="button" class="text-left" data-node-hover={r.winner}>
+            {name(r.winner)}
+          </button>{' '}
+          {r.verb}{' '}
+          <button type="button" class="text-left" data-node-hover={r.loser}>
+            {name(r.loser)}
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+</section>

@@ -1,0 +1,44 @@
+---
+/**
+ * Object artwork or text badge (REQ-ASSET-001/002).
+ * Looks for public/images/objects/<game>/<object>.{svg,png,webp}, then the shared
+ * public/images/objects/<object>.{svg,png,webp}. Missing art renders a text badge;
+ * art that fails to load at runtime is swapped for the badge by the page script.
+ */
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+
+interface Props {
+  gameSlug: string;
+  objectSlug: string;
+  name: string;
+  size?: 'sm' | 'lg';
+}
+const { gameSlug, objectSlug, name, size = 'sm' } = Astro.props;
+
+const exts = ['svg', 'png', 'webp'];
+const candidates = [
+  ...exts.map((e) => `images/objects/${gameSlug}/${objectSlug}.${e}`),
+  ...exts.map((e) => `images/objects/${objectSlug}.${e}`),
+];
+const found = candidates.find((p) => existsSync(join(process.cwd(), 'public', p)));
+const badgeSize = size === 'lg' ? 'text-xl px-4 py-3 min-w-28' : 'text-sm px-3 py-2';
+const imgSize = size === 'lg' ? 'h-24 w-24' : 'h-12 w-12';
+---
+
+<span class="badge inline-flex flex-col items-center gap-1" data-badge>
+  {
+    found ? (
+      <>
+        <img src={`/${found}`} alt={name} class={`${imgSize} object-contain`} data-art loading="lazy" />
+        <span class="text-xs font-medium">{name}</span>
+      </>
+    ) : (
+      <span
+        class={`inline-block rounded-lg border-2 border-slate-900 bg-white text-center font-semibold tracking-tight text-slate-900 dark:border-slate-100 dark:bg-slate-900 dark:text-slate-100 ${badgeSize}`}
+      >
+        {name}
+      </span>
+    )
+  }
+</span>

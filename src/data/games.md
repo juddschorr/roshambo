@@ -1,7 +1,9 @@
+# Paper-Scissors-Rock
+
 ## Objects
-- Paper
-- Scissors
-- Rock
+* Paper
+* Scissors
+* Rock
 
 ## Hierarchy
 | Winner | Verb | Loser |
@@ -15,11 +17,11 @@
 # Paper-Scissors-Rock-Lizard-Spock
 
 ## Objects
-- Paper
-- Scissors
-- Rock
-- Lizard
-- Spock
+* Paper
+* Scissors
+* Rock
+* Lizard
+* Spock
 
 ## Hierarchy
 | Winner | Verb | Loser |

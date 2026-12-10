@@ -1,10 +1,69 @@
 ---
 import Base from '../layouts/Base.astro';
+import { Content as Intro } from '../content/intro.md';
+import { catalog } from '../lib/catalog.ts';
+
+const groups = new Map<number, typeof catalog.games>();
+for (const game of catalog.games) groups.set(game.n, [...(groups.get(game.n) ?? []), game]);
 ---
 
 <Base>
-  <h1 class="text-3xl font-bold tracking-tight">Roshambo</h1>
-  <p class="mt-4 max-w-prose text-slate-600 dark:text-slate-300">
-    Paper, scissors, rock — and beyond. Games are coming soon.
-  </p>
+  <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Roshambo</h1>
+  <p class="mt-2 text-lg text-slate-600 dark:text-slate-400">Paper, scissors, rock, and beyond.</p>
+
+  <div class="intro-copy mt-6">
+    <Intro />
+  </div>
+
+  <section aria-labelledby="games-heading" class="mt-10">
+    <h2 id="games-heading" class="text-xl font-semibold">Choose a game</h2>
+    {
+      catalog.games.length === 0 ? (
+        <p class="mt-4 text-slate-600 dark:text-slate-400">No playable games are defined yet.</p>
+      ) : (
+        <div class="mt-4 space-y-6">
+          {[...groups].map(([n, games]) => (
+            <div>
+              <h3 class="mb-2 text-sm font-semibold tracking-wide text-slate-500 uppercase">{n} objects</h3>
+              <div class="flex flex-wrap gap-3">
+                {games.map((g) => (
+                  <a
+                    href={`/play/${g.slug}/`}
+                    class="rounded-xl border-2 border-slate-900 px-4 py-3 font-semibold hover:bg-slate-900 hover:text-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-sky-500 dark:border-slate-100 dark:hover:bg-slate-100 dark:hover:text-slate-900"
+                  >
+                    {g.title}
+                  </a>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )
+    }
+  </section>
+
+  {
+    catalog.invalid.length > 0 && (
+      <details class="mt-16 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
+        <summary class="cursor-pointer">
+          {catalog.invalid.length} game definition{catalog.invalid.length === 1 ? ' was' : 's were'} skipped because
+          {catalog.invalid.length === 1 ? ' it is' : ' they are'} incomplete or invalid.
+        </summary>
+        <ul class="mt-3 space-y-3">
+          {catalog.invalid.map((bad) => (
+            <li>
+              <p class="font-semibold">
+                {bad.title} <span class="font-normal">(games.md line {bad.line})</span>
+              </p>
+              <ul class="mt-1 list-disc pl-5">
+                {bad.reasons.map((r) => (
+                  <li>{r}</li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      </details>
+    )
+  }
 </Base>

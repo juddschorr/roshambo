@@ -1,0 +1,118 @@
+---
+import Base from '../../layouts/Base.astro';
+import KnGraph from '../../components/KnGraph.astro';
+import ObjectBadge from '../../components/ObjectBadge.astro';
+import RuleList from '../../components/RuleList.astro';
+import { catalog } from '../../lib/catalog.ts';
+import { jsonForScript } from '../../lib/graph-layout.ts';
+import type { Game } from '../../lib/validate.ts';
+
+export function getStaticPaths() {
+  return catalog.games.map((game) => ({ params: { slug: game.slug }, props: { game } }));
+}
+
+interface Props {
+  game: Game;
+}
+const { game } = Astro.props;
+const choiceCols = game.n <= 3 ? 'grid-cols-3' : game.n <= 5 ? 'grid-cols-3 sm:grid-cols-5 lg:grid-cols-3 xl:grid-cols-5' : 'grid-cols-3 sm:grid-cols-4 lg:grid-cols-3 xl:grid-cols-4';
+---
+
+<Base title={game.title}>
+  <a href="/" class="text-sm text-slate-600 underline-offset-4 hover:underline dark:text-slate-400">← All games</a>
+
+  <div data-kn-root class="mt-4 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+    <section data-play aria-labelledby="game-title" class="space-y-5">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 id="game-title" class="text-2xl font-bold tracking-tight sm:text-3xl">{game.title}</h1>
+          <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
+            {game.n} objects · each beats {(game.n - 1) / 2} and loses to {(game.n - 1) / 2}
+          </p>
+        </div>
+        <button
+          type="button"
+          data-mute
+          aria-pressed="true"
+          class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
+        >
+          Unmute
+        </button>
+      </div>
+
+      <div
+        data-stage
+        class="flex min-h-48 flex-col items-center justify-center rounded-2xl border-2 border-slate-200 bg-slate-50 p-4 text-center transition-colors dark:border-slate-800 dark:bg-slate-900"
+      >
+        <p data-stage-text class="text-4xl font-extrabold tracking-tight sm:text-5xl">Ready?</p>
+        <p data-stage-hint class="mt-2 text-sm text-slate-600 dark:text-slate-400">
+          Press Play. Choose after “SHOOT!”, no rush.
+        </p>
+        <div data-result hidden class="w-full space-y-4">
+          <div class="flex items-center justify-center gap-6">
+            <div class="space-y-2">
+              <p class="text-xs font-semibold tracking-wide text-slate-500 uppercase">You</p>
+              <div data-result-player></div>
+            </div>
+            <span class="text-lg font-semibold text-slate-400">vs</span>
+            <div class="space-y-2">
+              <p class="text-xs font-semibold tracking-wide text-slate-500 uppercase">Computer</p>
+              <div data-result-computer></div>
+            </div>
+          </div>
+          <p data-result-sentence class="text-lg font-bold sm:text-xl"></p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-3">
+        <button
+          type="button"
+          data-start
+          class="rounded-xl bg-slate-900 px-6 py-3 text-base font-semibold text-white hover:bg-slate-700 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-sky-500 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-300"
+        >
+          Play
+        </button>
+        <button
+          type="button"
+          data-abort
+          hidden
+          class="rounded-xl border-2 border-slate-300 px-5 py-3 text-base font-semibold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
+        >
+          Abort
+        </button>
+      </div>
+
+      <fieldset>
+        <legend class="mb-2 text-sm font-semibold">Your move</legend>
+        <div class={`grid gap-2 ${choiceCols}`} data-choices>
+          {
+            game.objects.map((o) => (
+              <button
+                type="button"
+                data-choice={o.index}
+                data-node-hover={o.index}
+                disabled
+                class="flex items-center justify-center rounded-xl border-2 border-transparent p-2 transition enabled:hover:border-slate-400 enabled:hover:bg-slate-100 disabled:opacity-40 dark:enabled:hover:bg-slate-800"
+              >
+                <ObjectBadge gameSlug={game.slug} objectSlug={o.slug} name={o.name} />
+              </button>
+            ))
+          }
+        </div>
+      </fieldset>
+
+      <p data-live aria-live="polite" class="sr-only"></p>
+    </section>
+
+    <section aria-label="Matchups" class="space-y-6">
+      <KnGraph game={game} />
+      <RuleList game={game} />
+    </section>
+  </div>
+
+  <script type="application/json" id="game-data" set:html={jsonForScript(game)} />
+</Base>
+
+<script>
+  import '../../scripts/play.ts';
+</script>

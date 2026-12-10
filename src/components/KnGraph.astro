@@ -1,0 +1,72 @@
+---
+/** Static SVG K_n graph (REQ-GRAPH-001..004, 007). Highlighting is wired up by src/scripts/kn-highlight.ts. */
+import { layoutGraph, RADIUS } from '../lib/graph-layout.ts';
+import type { Game } from '../lib/validate.ts';
+
+interface Props {
+  game: Game;
+}
+const { game } = Astro.props;
+const { nodes, arcs, display } = layoutGraph(game);
+const r = display.nodeRadius;
+const pad = display.radialLabels ? 110 : 120;
+const vb = `${-RADIUS - pad} ${-RADIUS - (display.radialLabels ? pad : 50)} ${2 * (RADIUS + pad)} ${2 * (RADIUS + (display.radialLabels ? pad : 50))}`;
+const hideClass = display.hideBelow === 'sm' ? 'hidden sm:block' : display.hideBelow === 'lg' ? 'hidden lg:block' : '';
+const name = (i: number) => game.objects[i]!.name;
+const beatsOf = (i: number) => game.rules.filter((x) => x.winner === i).map((x) => name(x.loser));
+const beatenBy = (i: number) => game.rules.filter((x) => x.loser === i).map((x) => name(x.winner));
+---
+
+<figure class={hideClass}>
+  <svg
+    viewBox={vb}
+    class="mx-auto h-auto w-full max-w-xl select-none"
+    role="group"
+    aria-label={`Graph of who beats whom in ${game.title}. Focus a node to highlight its matchups.`}
+    font-size={display.fontSize}
+  >
+    <g>
+      {
+        arcs.map((a) => (
+          <g class="kn-arc" data-w={a.winner} data-l={a.loser}>
+            <line x1={a.x1} y1={a.y1} x2={a.x2} y2={a.y2} />
+            <polygon points={a.arrow} />
+            {display.verbsOnArcs && (
+              <text class="kn-verb" x={a.mid.x} y={a.mid.y} text-anchor="middle" dominant-baseline="middle">
+                {a.verb}
+              </text>
+            )}
+          </g>
+        ))
+      }
+    </g>
+    <g>
+      {
+        nodes.map((n) => (
+          <g
+            class="kn-node"
+            data-node={n.index}
+            tabindex="0"
+            role="button"
+            aria-label={`${name(n.index)}: beats ${beatsOf(n.index).join(', ')}; beaten by ${beatenBy(n.index).join(', ')}`}
+          >
+            <circle cx={n.x} cy={n.y} r={r} />
+            <text x={n.x} y={n.y} text-anchor="middle" dominant-baseline="central" font-weight="700">
+              {game.objects[n.index]!.letter}
+            </text>
+            <text
+              x={n.label.x}
+              y={n.label.y}
+              text-anchor={n.label.anchor}
+              dominant-baseline={display.radialLabels ? 'central' : 'auto'}
+              transform={n.label.rotate ? `rotate(${n.label.rotate} ${n.label.x} ${n.label.y})` : undefined}
+              font-weight="500"
+            >
+              {name(n.index)}
+            </text>
+          </g>
+        ))
+      }
+    </g>
+  </svg>
+</figure>

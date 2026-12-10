@@ -2,4 +2,155 @@
 
 @theme {
   --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --color-beats: var(--color-emerald-600);
+  --color-beaten: var(--color-rose-600);
+  --animate-beat-pop: beat-pop 220ms ease-out;
+
+  @keyframes beat-pop {
+    0% {
+      transform: scale(1.35);
+      opacity: 0.4;
+    }
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+}
+
+@layer base {
+  button:not(:disabled),
+  [role='button'] {
+    cursor: pointer;
+  }
+}
+
+/* ---------- Intro copy (rendered from src/content/intro.md) ---------- */
+.intro-copy {
+  @apply max-w-prose space-y-4 text-slate-700 dark:text-slate-300;
+}
+.intro-copy h2 {
+  @apply pt-2 text-lg font-semibold text-slate-900 dark:text-slate-100;
+}
+.intro-copy ul {
+  @apply list-disc space-y-1 pl-6;
+}
+.intro-copy strong {
+  @apply font-semibold text-slate-900 dark:text-slate-100;
+}
+
+/* ---------- K_n graph + rule list highlighting (REQ-GRAPH-003/004/005) ---------- */
+.kn-arc line,
+.kn-arc polygon {
+  transition: opacity 120ms, stroke 120ms, fill 120ms;
+}
+.kn-arc line {
+  stroke: var(--color-slate-400);
+  stroke-width: 1.5;
+}
+.kn-arc polygon {
+  fill: var(--color-slate-400);
+}
+.kn-verb {
+  display: none;
+  paint-order: stroke;
+  stroke: var(--color-white);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  font-weight: 600;
+}
+@media (prefers-color-scheme: dark) {
+  .kn-arc line {
+    stroke: var(--color-slate-500);
+  }
+  .kn-arc polygon {
+    fill: var(--color-slate-500);
+  }
+  .kn-verb {
+    stroke: var(--color-slate-950);
+  }
+}
+
+.kn-node circle {
+  fill: var(--color-white);
+  stroke: var(--color-slate-700);
+  stroke-width: 2;
+  transition: opacity 120ms, fill 120ms;
+}
+.kn-node text {
+  fill: var(--color-slate-900);
+}
+@media (prefers-color-scheme: dark) {
+  .kn-node circle {
+    fill: var(--color-slate-900);
+    stroke: var(--color-slate-300);
+  }
+  .kn-node text {
+    fill: var(--color-slate-100);
+  }
+}
+.kn-node:focus {
+  outline: none;
+}
+.kn-node:focus-visible circle {
+  stroke: var(--color-sky-500);
+  stroke-width: 4;
+}
+
+[data-kn-root].has-focus .kn-arc:not(.is-beats, .is-beaten) {
+  opacity: 0.08;
+}
+[data-kn-root].has-focus .kn-node:not(.is-active, .is-beats, .is-beaten) {
+  opacity: 0.35;
+}
+.kn-arc.is-beats line {
+  stroke: var(--color-beats);
+  stroke-width: 3;
+}
+.kn-arc.is-beats polygon,
+.kn-arc.is-beats .kn-verb {
+  fill: var(--color-beats);
+}
+.kn-arc.is-beaten line {
+  stroke: var(--color-beaten);
+  stroke-width: 3;
+  stroke-dasharray: 7 4;
+}
+.kn-arc.is-beaten polygon,
+.kn-arc.is-beaten .kn-verb {
+  fill: var(--color-beaten);
+}
+.kn-arc.is-beats .kn-verb,
+.kn-arc.is-beaten .kn-verb {
+  display: inline;
+}
+.kn-node.is-active circle {
+  fill: var(--color-sky-100);
+  stroke: var(--color-sky-600);
+  stroke-width: 3;
+}
+.kn-node.is-beats circle {
+  stroke: var(--color-beats);
+  stroke-width: 3;
+}
+.kn-node.is-beaten circle {
+  stroke: var(--color-beaten);
+  stroke-width: 3;
+}
+@media (prefers-color-scheme: dark) {
+  .kn-node.is-active circle {
+    fill: var(--color-sky-900);
+  }
+}
+
+[data-kn-root].has-focus .kn-rule:not(.is-beats, .is-beaten) {
+  opacity: 0.35;
+}
+.kn-rule.is-beats {
+  color: var(--color-beats);
+  font-weight: 600;
+}
+.kn-rule.is-beaten {
+  color: var(--color-beaten);
+  font-weight: 600;
 }
